@@ -1,136 +1,144 @@
-# Звіт із діагностики та усунення несправностей
+# Troubleshooting Report
 
 ---
-## Тікет #1: Зупинка друку на касі (`fiscal.shop.local`)
 
-### Симптом
-Уранці після перезавантаження обладнання обидві каси (`POS-1`, `POS-2`) перестали бачити фіскальний принтер за доменним іменем `fiscal.shop.local`. При цьому доступ до сервера обліку `inventory.shop.local` та вихід в інтернет на касах працюють у штатному режимі.
+## Incident #1: POS Printing Failure (`fiscal.shop.local`)
 
-### Метод діагностики
-1. Оскільки проблема відтворюється на обох касах, для первинної перевірки обрано термінал `POS-1`.
-2. Виконано перевірку доступності принтера за іменем (`ping fiscal.shop.local -c 2`). DNS-сервер коректно розв'язав ім'я в адресу `192.168.20.10`, проте ICMP-запити завершилися таймаутом (`timeout`). Це підтвердило, що сам DNS-сервер справний, а проблема локалізована на рівні адресації або зв'язку з принтером.
-3. Згідно з мережевою документацією, `Printer-Fiscal` має отримувати фіксовану адресу `192.168.20.10` через `DHCP Static Lease`.
-4. Виконано підключення до маршрутизатора `R1-Shop-Core` у WinBox та відкрито таблицю `IP → DHCP Server → Leases` (або командою `/ip dhcp-server lease print`).
-5. У таблиці зафіксовано, що `Printer-Fiscal` отримав іншу адресу — `192.168.20.100` (через помилку в статичній прив'язці / видачу адреси з динамічного пулу), що не збігається зі статичним DNS-записом `192.168.20.10`.
+### Symptom
+In the morning following an equipment reboot, both POS terminals (`POS-1`, `POS-2`) lost connectivity to the fiscal printer via its domain name (`fiscal.shop.local`). Access to the inventory server (`inventory.shop.local`) and internet connectivity on the POS terminals remained operational.
 
-### Причина
-Невідповідність IP-адреси фіскального принтера (`192.168.20.100`) статичному DNS-запису `fiscal.shop.local` (`192.168.20.10`) через некоректну/неактивну статичну прив'язку в `DHCP Leases` після перезавантаження обладнання.
+### Diagnostic Method
+1. Since the issue affected both terminals, `POS-1` was selected for initial diagnostics.
+2. Reachability to the printer was tested by hostname (`ping fiscal.shop.local -c 2`). The DNS server correctly resolved the hostname to `192.168.20.10`, but ICMP requests timed out (`timeout`). This confirmed DNS functionality and isolated the issue to IP addressing or connectivity with the printer.
+3. According to the network documentation, `Printer-Fiscal` must receive a fixed IP address of `192.168.20.10` via a static DHCP lease.
+4. Connected to `R1-Shop-Core` via WinBox and inspected `IP → DHCP Server → Leases` (`/ip dhcp-server lease print`).
+5. Observed that `Printer-Fiscal` had received `192.168.20.100`, which did not match the static DNS record (`192.168.20.10`).
 
-### Рішення
-1. У WinBox (`IP → DHCP Server → Leases`) виправлено статичну прив'язку для `Printer-Fiscal` на правильну IP-адресу `192.168.20.10` (еквівалент у CLI):
+### Root Cause
+IP address mismatch between the fiscal printer (`192.168.20.100`) and the static DNS record `fiscal.shop.local` (`192.168.20.10`) caused by an incorrect static lease entry in `DHCP Leases` after the equipment reboot.
+
+### Resolution
+1. Updated the static DHCP lease for `Printer-Fiscal` in WinBox (`IP → DHCP Server → Leases`) to the correct IP address `192.168.20.10` (CLI):
    ```routeros
    /ip dhcp-server lease set [find comment="Printer-Fiscal"] address=192.168.20.10 disabled=no
    ```
-2. На самому пристрої `Printer-Fiscal` виконано примусове оновлення DHCP-оренди (`ip dhcp`), щоб принтер отримав коректну адресу `192.168.20.10`.
-3. **Перевірка:**
-   - Команда `show ip` на `Printer-Fiscal` підтвердила отримання адреси `192.168.20.10/24` зі шлюзом `192.168.20.1`.
-   - Повторний `ping fiscal.shop.local -c 2` із `POS-1` успішно розв'язав ім'я в `192.168.20.10` та отримав відповіді з результатом `0% loss`.
+2. Forced a DHCP lease renewal (`ip dhcp`) on `Printer-Fiscal` to apply `192.168.20.10`.
+3. **Verification:**
+   - Running `show ip` on `Printer-Fiscal` confirmed the address `192.168.20.10/24` with gateway `192.168.20.1`.
+   - Re-running `ping fiscal.shop.local -c 2` from `POS-1` successfully resolved the hostname to `192.168.20.10` and received replies (`0% loss`).
+
 ---
-## Тікет #2: Втрата доступу керуючого до відеореєстратора (`NVR-Security`)
 
-### Симптом
-Керуючий магазином із робочої станції `Manager-PC` (`192.168.10.20`) не може підключитися до відеореєстратора `NVR-Security` (`192.168.30.10`). При цьому камери відеонагляду успішно взаємодіють із реєстратором у своїй підмережі (`192.168.30.0/24`), а `Manager-PC` має доступ до сервера обліку `SRV-Inventory` та інтернету.
+## Incident #2: Loss of Manager Access to NVR (`NVR-Security`)
 
-### Метод діагностики
-1. Оскільки `Manager-PC` виходить в інтернет і бачить `SRV-Inventory`, а камери підключаються до `NVR-Security`, проблеми з IP-адресацією, шлюзом за замовчуванням і маршрутизацією на обох вузлах виключено.
-2. Із консолі `Manager-PC` виконано перевірку зв'язку за іменем (`ping nvr.shop.local -c 2`). DNS-сервер коректно розв'язав ім'я в адресу `192.168.30.10`, але ICMP-пакети завершилися таймаутом (`timeout`). Це підтвердило блокування трафіку між підмережами політикою безпеки.
-3. Виконано підключення до маршрутизатора `R1-Shop-Core` у WinBox та відкрито таблицю `IP → Firewall → Filter Rules` (або командою `/ip firewall filter print stats` у CLI) із сортуванням за порядком виконання (`#`).
-4. Під час аналізу ланцюжка `forward` виявлено порушення порядку правил (Rule Shadowing): загальне заборонне правило `Prohibit bridge-office to SW-CCTV` (`in-interface=bridge-office`, `out-interface=ether6`, `action=drop`) розміщене **вище** за дозволяюче правило `Allow Manager-PC to NVR-Security` (`src-address=192.168.10.20`, `dst-address=192.168.30.10`, `action=accept`).
-5. Лічильники пакетів підтвердили, що ICMP-запити від `Manager-PC` перехоплюються і відкидаються саме правилом `drop`, не доходячи до дозволу нижче.
+### Symptom
+The store manager on `Manager-PC` (`192.168.10.20`) cannot connect to the network video recorder `NVR-Security` (`192.168.30.10`). Meanwhile, the IP cameras communicate with the NVR within their subnet (`192.168.30.0/24`), and `Manager-PC` retains access to `SRV-Inventory` and the internet.
 
-### Причина
-Помилковий порядок правил у ланцюжку `forward` на маршрутизаторі `R1-Shop-Core`: правило повної заборони доступу з `bridge-office` до зони відеонагляду (`ether6`) перекрило вужче правило-виняток для `Manager-PC` (`192.168.10.20`).
+### Diagnostic Method
+1. Since `Manager-PC` has internet access and reaches `SRV-Inventory`, and the cameras reach `NVR-Security`, IP addressing, default gateway, and basic routing issues on both hosts were ruled out.
+2. Tested connectivity from `Manager-PC` by hostname (`ping nvr.shop.local -c 2`). DNS resolved the hostname to `192.168.30.10`, but ICMP packets timed out (`timeout`), confirming that traffic was being blocked by a security policy.
+3. Connected to `R1-Shop-Core` via WinBox and opened `IP → Firewall → Filter Rules` (`/ip firewall filter print stats`), sorted by execution order (`#`).
+4. Analysis of the `forward` chain revealed rule shadowing: the broad drop rule `Prohibit bridge-office to SW-CCTV` (`in-interface=bridge-office`, `out-interface=ether6`, `action=drop`) was positioned **above** the specific allow rule `Allow Manager-PC to NVR-Security` (`src-address=192.168.10.20`, `dst-address=192.168.30.10`, `action=accept`).
+5. Packet counters confirmed that ICMP requests from `Manager-PC` were matched and dropped by the `drop` rule before reaching the exception rule below.
 
-### Рішення
-1. У WinBox (`IP → Firewall → Filter Rules`) переміщено правило `Allow Manager-PC to NVR-Security` вище за правило `Prohibit bridge-office to SW-CCTV` (еквівалент у CLI):
+### Root Cause
+Incorrect rule ordering in the `forward` chain on `R1-Shop-Core`: the broad rule denying traffic from `bridge-office` to the CCTV zone (`ether6`) shadowed the specific exception rule for `Manager-PC` (`192.168.10.20`).
+
+### Resolution
+1. Moved `Allow Manager-PC to NVR-Security` above `Prohibit bridge-office to SW-CCTV` in WinBox (`IP → Firewall → Filter Rules`) (CLI):
    ```routeros
    /ip firewall filter move [find comment="Allow Manager-PC to NVR-Security"] destination=[find comment="Prohibit bridge-office to SW-CCTV"]
    ```
-2. **Перевірка:**
-   - Повторний `ping nvr.shop.local -c 2` із `Manager-PC` успішно пройшов до `192.168.30.10` із результатом `0% loss`.
-   - Лічильники пакетів у `Filter Rules` зафіксували спрацювання правил `Allow Manager-PC to NVR-Security` та `Allow established/related forward`.
-   - Контрольний `ping 192.168.30.10 -c 2` із `Accountant-PC` (`192.168.10.50`) продовжує завершуватися таймаутом, що підтверджує збереження ізоляції для решти бек-офісу.
+2. **Verification:**
+   - Re-running `ping nvr.shop.local -c 2` from `Manager-PC` succeeded (`0% loss`).
+   - Packet counters in `Filter Rules` incremented on `Allow Manager-PC to NVR-Security` and `Allow established/related forward`.
+   - A control test (`ping 192.168.30.10 -c 2`) from `Accountant-PC` (`192.168.10.50`) continued to time out, confirming isolation for the rest of the administrative zone.
+
 ---
-## Тікет #3: Відсутність розв'язання доменних імен у гостьовій зоні
 
-### Симптом
-Відвідувачі в гостьовій зоні (`192.168.50.0/24`) скаржаться, що їхні смартфони успішно підключаються до мережі та отримують IP-адреси, але жоден сайт за доменним іменем не відкривається. При цьому на касах і в бек-офісі доступ до інтернету працює без перебоїв.
+## Incident #3: DNS Resolution Failure in the Guest Zone
 
-### Метод діагностики
-1. Оскільки в інших сегментах інтернет працює, глобальний збій на каналі `ISP-WAN` виключено. Для діагностики обрано клієнтський пристрій `Guest-Phone-1`.
-2. Виконано перевірку зв'язку за доменним іменем (`ping google.com -c 2`), яка завершилася помилкою `Cannot resolve google.com`. Водночас `ping 8.8.8.8 -c 2` пройшов успішно (`0% loss`), що підтвердило справність NAT і маршрутизації та локалізувало проблему на рівні DNS.
-3. Командою `show ip` на `Guest-Phone-1` зафіксовано, що пристрій отримав локальний шлюз `192.168.50.1` як DNS-сервер.
-4. Виконано підключення до маршрутизатора `R1-Shop-Core` у WinBox та перевірено налаштування `IP → DHCP Server → Networks` для підмережі `192.168.50.0/24` (або `/ip dhcp-server network print`). Підтверджено, що в полі `DNS Servers` помилково вказано `192.168.50.1`.
-5. Перевірка лічильників у `IP → Firewall → Filter Rules` показала зростання дропнутих пакетів на правилі `Drop input from Guest` (`chain=input`, `in-interface=ether7`, `action=drop`), яке відповідно до політики безпеки блокує будь-які звернення гостей до самого маршрутизатора, включно з DNS-запитами.
+### Symptom
+Visitors in the guest zone (`192.168.50.0/24`) report that their smartphones connect to the network and receive IP addresses, but no websites load by domain name. Internet access in the POS and administrative zones works without interruption.
 
-### Причина
-Некоректна конфігурація DNS-сервера в налаштуваннях DHCP-мережі `192.168.50.0/24`: замість зовнішніх публічних DNS (`1.1.1.1`, `8.8.8.8`) гостьовим пристроям видавалася адреса локального шлюзу `192.168.50.1`, доступ до якого заблоковано політикою безпеки (`input` chain).
+### Diagnostic Method
+1. Since internet access worked in other segments, a global `ISP-WAN` outage was ruled out. `Guest-Phone-1` was selected for diagnostics.
+2. Tested connectivity by domain name (`ping google.com -c 2`), which returned `Cannot resolve google.com`. However, `ping 8.8.8.8 -c 2` succeeded (`0% loss`), confirming functional NAT and routing while isolating the issue to DNS.
+3. Running `show ip` on `Guest-Phone-1` revealed that the device had received the local gateway (`192.168.50.1`) as its DNS server.
+4. Inspected `IP → DHCP Server → Networks` for `192.168.50.0/24` on `R1-Shop-Core` (`/ip dhcp-server network print`) and confirmed that `DNS Servers` was erroneously set to `192.168.50.1`.
+5. Checking counters in `IP → Firewall → Filter Rules` showed incrementing dropped packets on `Drop input from Guest` (`chain=input`, `in-interface=ether7`, `action=drop`), which blocks all guest traffic destined for the router itself, including DNS queries.
 
-### Рішення
-1. У WinBox (`IP → DHCP Server → Networks`) для мережі `192.168.50.0/24` змінено параметр `DNS Servers` на публічні сервери `1.1.1.1` та `8.8.8.8` відповідно до ТЗ (еквівалент у CLI):
+### Root Cause
+Misconfigured DNS server in the DHCP network settings for `192.168.50.0/24`: instead of public DNS servers (`1.1.1.1`, `8.8.8.8`), guest clients were assigned the local gateway (`192.168.50.1`), which is blocked by the `input` chain security policy.
+
+### Resolution
+1. Updated `DNS Servers` for `192.168.50.0/24` in WinBox (`IP → DHCP Server → Networks`) to `1.1.1.1` and `8.8.8.8` (CLI):
    ```routeros
    /ip dhcp-server network set [find address="192.168.50.0/24"] dns-server=1.1.1.1,8.8.8.8
    ```
-2. На клієнтському пристрої `Guest-Phone-1` виконано оновлення DHCP-оренди (`ip dhcp`), щоб отримати нові параметри DNS.
-3. **Перевірка:**
-   - Команда `show ip` на `Guest-Phone-1` підтвердила отримання `DNS: 1.1.1.1 8.8.8.8`.
-   - Повторний `ping google.com -c 2` успішно розв'язав доменне ім'я та отримав відповіді з результатом `0% loss`.
-   - Контрольний `ping inventory.shop.local -c 2` продовжує повертати `Cannot resolve`, а `ping 192.168.50.1 -c 2` — `timeout`, що підтверджує збереження ізоляції гостьової зони.
+2. Renewed the DHCP lease (`ip dhcp`) on `Guest-Phone-1` to apply the updated DNS settings.
+3. **Verification:**
+   - Running `show ip` on `Guest-Phone-1` confirmed `DNS: 1.1.1.1 8.8.8.8`.
+   - Re-running `ping google.com -c 2` resolved the domain name and received replies (`0% loss`).
+   - Control tests confirmed that `ping inventory.shop.local -c 2` returned `Cannot resolve` and `ping 192.168.50.1 -c 2` timed out, verifying guest zone isolation.
+
 ---
-## Тікет #4: Витік трафіку з гостьової зони до бек-офісу
 
-### Симптом
-Під час аудиту безпеки виявлено, що клієнтський пристрій у гостьовій зоні (`Guest-Phone-1`, підмережа `192.168.50.0/24`) успішно пінгує робочу станцію товарознавця `Accountant-PC` (`192.168.10.50`) у бек-офісі, попри наявність активного заборонного правила у Firewall.
+## Incident #4: Traffic Leak from the Guest Zone to the Administrative Zone
 
-### Метод діагностики
-1. Згідно з політикою безпеки (ТЗ), гостьова зона (`ether7`) має бути повністю ізольована від усіх внутрішніх сегментів магазину та мати доступ виключно до інтернету (`ether1`).
-2. Із консолі `Guest-Phone-1` відтворено інцидент (`ping 192.168.10.50 -c 2`) та додатково перевірено доступність критичного вузла `Manager-PC` (`ping 192.168.10.20 -c 2`). Обидва тести пройшли успішно (`0% loss`), що підтвердило відсутність ізоляції гостьової зони в цілому.
-3. Виконано підключення до маршрутизатора `R1-Shop-Core` у WinBox та відкрито `IP → Firewall → Filter Rules` (або `/ip firewall filter print stats` у CLI).
-4. Зафіксовано, що під час генерації трафіку з `Guest-Phone-1` лічильник пакетів на правилі `Prohibit SW-Guest to all except ISP-WAN` (`chain=forward`, `out-interface=!ether1`, `action=drop`) не збільшується.
-5. Під час детальної перевірки параметрів правила виявлено помилку в полі `In. Interface`: замість інтерфейсу гостьової зони `ether7` було помилково вказано `ether6` (інтерфейс зони відеонагляду `SW-CCTV`).
+### Symptom
+During a security audit, a guest client (`Guest-Phone-1`, `192.168.50.0/24`) successfully received ICMP replies from `Accountant-PC` (`192.168.10.50`) in the administrative zone, despite an active firewall drop rule.
 
-### Причина
-Помилково вказаний вхідний інтерфейс (`in-interface=ether6` замість `ether7`) у заборонному правилі `Prohibit SW-Guest to all except ISP-WAN` ланцюжка `forward`, через що трафік із гостьової мережі не підпадав під умову фільтрації та вільно маршрутизувався у внутрішні підмережі.
+### Diagnostic Method
+1. Per the security policy, the guest zone (`ether7`) must be completely isolated from all internal segments and restricted to internet access (`ether1`) only.
+2. Reproduced the issue from `Guest-Phone-1` (`ping 192.168.10.50 -c 2`) and tested reachability to `Manager-PC` (`ping 192.168.10.20 -c 2`). Both tests succeeded (`0% loss`), confirming a complete lack of guest isolation.
+3. Opened `IP → Firewall → Filter Rules` on `R1-Shop-Core` (`/ip firewall filter print stats`).
+4. Observed that the packet counter for `Prohibit SW-Guest to all except ISP-WAN` (`chain=forward`, `out-interface=!ether1`, `action=drop`) did not increment during traffic generation from `Guest-Phone-1`.
+5. Inspecting the rule parameters revealed an error in `In. Interface`: `ether6` (the `SW-CCTV` interface) was configured instead of `ether7` (the guest zone interface).
 
-### Рішення
-1. У WinBox (`IP → Firewall → Filter Rules`) у правилі `Prohibit SW-Guest to all except ISP-WAN` змінено параметр `In. Interface` з `ether6` на `ether7` (еквівалент у CLI):
+### Root Cause
+Incorrect incoming interface (`in-interface=ether6` instead of `ether7`) in the `Prohibit SW-Guest to all except ISP-WAN` rule within the `forward` chain, allowing guest traffic to bypass the filter and route into internal subnets.
+
+### Resolution
+1. Changed `In. Interface` from `ether6` to `ether7` on `Prohibit SW-Guest to all except ISP-WAN` in WinBox (`IP → Firewall → Filter Rules`) (CLI):
    ```routeros
    /ip firewall filter set [find comment="Prohibit SW-Guest to all except ISP-WAN"] in-interface=ether7
    ```
-2. **Перевірка:**
-   - Повторний `ping 192.168.10.50 -c 2` (`Accountant-PC`) та `ping 192.168.10.20 -c 2` (`Manager-PC`) із `Guest-Phone-1` завершилися таймаутом (`timeout`).
-   - Лічильник пакетів на правилі `Prohibit SW-Guest to all except ISP-WAN` почав фіксувати заблоковані пакети.
-   - Контрольний `ping google.com -c 2` із `Guest-Phone-1` пройшов успішно (`0% loss`), підтвердивши збереження доступу гостей до інтернету.
+2. **Verification:**
+   - Re-running `ping 192.168.10.50 -c 2` (`Accountant-PC`) and `ping 192.168.10.20 -c 2` (`Manager-PC`) from `Guest-Phone-1` timed out (`timeout`).
+   - The packet counter on `Prohibit SW-Guest to all except ISP-WAN` began incrementing for blocked packets.
+   - A control test (`ping google.com -c 2`) from `Guest-Phone-1` succeeded (`0% loss`), confirming uninterrupted guest internet access.
+
 ---
-## Тікет #5: Блокування адміністративного доступу до маршрутизатора (`WinBox`)
 
-### Симптом
-Після посилення правил безпеки на маршрутизаторі системний адміністратор втратив можливість підключатися до `R1-Shop-Core` через клієнт `WinBox` (`ERROR: could not connect`). При цьому інтернет та всі внутрішні сервіси магазину (каси, принтери, відеонагляд) продовжують працювати у штатному режимі.
+## Incident #5: Administrative Lockout from the Router (`WinBox`)
 
-### Метод діагностики
-1. Оскільки транзитний трафік (`forward`) у всіх сегментах працює без перебоїв, а заблоковано лише керування самим маршрутизатором, проблему локалізовано на рівні ланцюжка `input` у Firewall або налаштувань системних сервісів (`IP → Services`).
-2. Через відсутність мережевого доступу через `WinBox` виконано позасмугове підключення (Out-of-Band Management) до `R1-Shop-Core` через послідовну консоль (`PuTTY` у GNS3) та виконано авторизацію.
-3. Перевірено правила фільтрації вхідного трафіку командою:
+### Symptom
+After hardening security rules on the router, the system administrator lost the ability to connect to `R1-Shop-Core` via `WinBox` (`ERROR: could not connect`). Internet access and all internal store services (POS, printers, CCTV) continued to operate normally.
+
+### Diagnostic Method
+1. Since transit traffic (`forward`) across all segments remained unaffected and only router management was blocked, the issue was isolated to the firewall `input` chain or system service restrictions (`IP → Services`).
+2. Due to the lack of network access, established an Out-of-Band (OOB) connection to `R1-Shop-Core` via the serial console and authenticated.
+3. Verified the `input` chain firewall rules:
    ```routeros
    /ip firewall filter print where chain=input
    ```
-   Усі правила доступу (`Allow management from GNS3 Host`, `Allow management from Manager-PC`) активні та розташовані у правильному порядку вище за `Drop WinBox/SSH from others`.
-4. Перевірено стан та обмеження системних сервісів керування командою:
+   All management allow rules (`Allow management from GNS3 Host`, `Allow management from Manager-PC`) were active and properly ordered above `Drop WinBox/SSH from others`.
+4. Checked the status and address restrictions of management services:
    ```routeros
    /ip service print
    ```
-5. У виводі зафіксовано, що сервіс `winbox` (порт `8291`) активний, але в полі `ADDRESS` (`Available From`) вказано лише `192.168.10.20/32` (`Manager-PC`). Підмережу адміністративного хоста (з боку `ether1`), з якої виконується підключення, у список дозволених не додано.
+5. Observed that the `winbox` service (port `8291`) was enabled, but `ADDRESS` (`Available From`) was restricted solely to `192.168.10.20/32` (`Manager-PC`). The administrative host subnet on `ether1` was omitted from the allowed list.
 
-### Причина
-Надто суворе обмеження в параметрі `Available From` (`address`) сервісу `winbox` (`IP → Services`): після посилення безпеки було дозволено підключення лише з адреси `192.168.10.20/32`, що заблокувало доступ для робочої станції адміністратора з боку інтерфейсу `ether1`.
+### Root Cause
+Overly restrictive `Available From` (`address`) setting on the `winbox` service (`IP → Services`): connections were permitted only from `192.168.10.20/32`, blocking administrative access from the management host on `ether1`.
 
-### Рішення
-1. Через консоль `R1-Shop-Core` оновлено список дозволених адрес для сервісу `winbox` (додано підмережу керування з боку `ether1` або знято обмеження на рівні сервісу, залишивши контроль доступу за Firewall):
+### Resolution
+1. Removed the service-level address restriction on `winbox` via the `R1-Shop-Core` console, delegating access control to the firewall (alternatively, explicitly add the `ether1` management subnet):
    ```routeros
    /ip service set winbox address=""
    ```
-   *(Альтернативно — явно вказати обидві довірені підмережі, наприклад: `/ip service set winbox address=192.168.10.20/32,<підмережа_ether1>`).*
-2. **Перевірка:**
-   - Команда `/ip service print` підтвердила оновлення параметра `ADDRESS` для сервісу `winbox`.
-   - Повторне підключення через клієнт `WinBox` до `R1-Shop-Core` пройшло успішно.
-   - Політика безпеки у Firewall (`Drop WinBox/SSH from others`) продовжує блокувати спроби підключення з неавторизованих зон.
+2. **Verification:**
+   - Running `/ip service print` confirmed the updated `ADDRESS` field for the `winbox` service.
+   - Reconnecting to `R1-Shop-Core` via `WinBox` succeeded.
+   - The firewall policy (`Drop WinBox/SSH from others`) continued to block unauthorized management attempts from untrusted zones.
