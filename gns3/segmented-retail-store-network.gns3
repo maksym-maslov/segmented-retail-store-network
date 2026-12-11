@@ -19,7 +19,7 @@
         "drawings": [
             {
                 "drawing_id": "3ed2adf6-b521-4dea-888e-69d7ae810649",
-                "locked": false,
+                "locked": true,
                 "rotation": 0,
                 "svg": "<svg width=\"384.08100602435775\" height=\"214.01214617970209\"><ellipse cx=\"192\" rx=\"193\" cy=\"107\" ry=\"108\" fill=\"#\" fill-opacity=\"0.0\" stroke-width=\"2\" stroke=\"#000000\" /></svg>",
                 "x": -82,
@@ -28,43 +28,43 @@
             },
             {
                 "drawing_id": "8dcc8f14-03dd-4fdb-8910-b71440e2c5c5",
-                "locked": false,
+                "locked": true,
                 "rotation": -90,
-                "svg": "<svg width=\"244\" height=\"52\"><text font-family=\"Segoe UI\" font-size=\"12.0\" font-weight=\"bold\" fill=\"#000000\" fill-opacity=\"1.0\">\u0411\u0435\u043a-\u041e\u0444\u0456\u0441\n192.168.10.0/24 (bridge-office)</text></svg>",
+                "svg": "<svg width=\"244\" height=\"52\"><text font-family=\"Segoe UI\" font-size=\"12.0\" font-weight=\"bold\" fill=\"#000000\" fill-opacity=\"1.0\">Administrative Zone\n192.168.10.0/24 (bridge-office)</text></svg>",
                 "x": -255,
-                "y": -132,
+                "y": -125,
                 "z": 2
             },
             {
                 "drawing_id": "1e95dc5b-8d91-4594-bcf9-b3977f9ffe62",
-                "locked": false,
+                "locked": true,
                 "rotation": 0,
-                "svg": "<svg width=\"125\" height=\"88\"><text font-family=\"Segoe UI\" font-size=\"11.0\" font-weight=\"bold\" fill=\"#000000\" fill-opacity=\"1.0\">\u0422\u043e\u0440\u0433\u043e\u0432\u0430\n\u0442\u0430 \u043a\u0430\u0441\u043e\u0432\u0430 \n\u0437\u043e\u043d\u0430\n192.168.20.0/24 </text></svg>",
-                "x": -320,
-                "y": -80,
+                "svg": "<svg width=\"125\" height=\"68\"><text font-family=\"Segoe UI\" font-size=\"11.0\" font-weight=\"bold\" fill=\"#000000\" fill-opacity=\"1.0\">Retail &amp; \nPOS Zone\n192.168.20.0/24 </text></svg>",
+                "x": -330,
+                "y": -82,
                 "z": 2
             },
             {
                 "drawing_id": "566ab119-393c-4cd2-a961-562572925bda",
-                "locked": false,
-                "rotation": 0,
-                "svg": "<svg width=\"129\" height=\"52\"><text font-family=\"Segoe UI\" font-size=\"12.0\" font-weight=\"bold\" fill=\"#000000\" fill-opacity=\"1.0\">\u0412\u0456\u0434\u0435\u043e\u043d\u0430\u0433\u043b\u044f\u0434\n192.168.30.0/24</text></svg>",
-                "x": 320,
-                "y": -170,
+                "locked": true,
+                "rotation": 20,
+                "svg": "<svg width=\"147\" height=\"52\"><text font-family=\"Segoe UI\" font-size=\"12.0\" font-weight=\"bold\" fill=\"#000000\" fill-opacity=\"1.0\">Video Surveillance\n192.168.30.0/24</text></svg>",
+                "x": 326,
+                "y": -189,
                 "z": 2
             },
             {
                 "drawing_id": "6c11627f-9b80-45f4-8a75-2e906c6f96b7",
-                "locked": false,
+                "locked": true,
                 "rotation": 0,
-                "svg": "<svg width=\"129\" height=\"74\"><text font-family=\"Segoe UI\" font-size=\"12.0\" font-weight=\"bold\" fill=\"#000000\" fill-opacity=\"1.0\">\u0413\u043e\u0441\u0442\u044c\u043e\u0432\u0430\n\u0437\u043e\u043d\u0430\n192.168.50.0/24</text></svg>",
+                "svg": "<svg width=\"129\" height=\"52\"><text font-family=\"Segoe UI\" font-size=\"12.0\" font-weight=\"bold\" fill=\"#000000\" fill-opacity=\"1.0\">Guest Zone\n192.168.50.0/24</text></svg>",
                 "x": 56,
                 "y": -68,
                 "z": 2
             },
             {
                 "drawing_id": "7fff6e62-c386-468f-824f-fe3e4c48be62",
-                "locked": false,
+                "locked": true,
                 "rotation": 0,
                 "svg": "<svg width=\"319.6885894242704\" height=\"386.6345597631367\"><ellipse cx=\"159\" rx=\"160\" cy=\"193\" ry=\"194\" fill=\"#\" fill-opacity=\"0.0\" stroke-width=\"2\" stroke=\"#000000\" /></svg>",
                 "x": 302,
@@ -73,7 +73,7 @@
             },
             {
                 "drawing_id": "5ea7be21-db14-4a11-9b32-399462252b48",
-                "locked": false,
+                "locked": true,
                 "rotation": 0,
                 "svg": "<svg width=\"227.54706238294597\" height=\"310.0\"><ellipse cx=\"113\" rx=\"114\" cy=\"155\" ry=\"155\" fill=\"#\" fill-opacity=\"0.0\" stroke-width=\"2\" stroke=\"#000000\" /></svg>",
                 "x": -283,
@@ -82,7 +82,7 @@
             },
             {
                 "drawing_id": "f924af0a-09b2-4df7-bc00-c0be617c03ad",
-                "locked": false,
+                "locked": true,
                 "rotation": 0,
                 "svg": "<svg width=\"291.7146923190887\" height=\"395.2118389871505\"><ellipse cx=\"145\" rx=\"146\" cy=\"197\" ry=\"198\" fill=\"#\" fill-opacity=\"0.0\" stroke-width=\"2\" stroke=\"#000000\" /></svg>",
                 "x": -468,
@@ -720,7 +720,7 @@
                     "x": -18,
                     "y": -24
                 },
-                "locked": false,
+                "locked": true,
                 "name": "R1-Shop-Core",
                 "node_id": "38335d2e-336e-40a0-9930-c5b11722245e",
                 "node_type": "qemu",
@@ -790,7 +790,7 @@
                     "x": 50,
                     "y": 24
                 },
-                "locked": false,
+                "locked": true,
                 "name": "ISP-WAN",
                 "node_id": "05f1f679-0a68-4345-a553-94df575d3fec",
                 "node_type": "cloud",
@@ -854,7 +854,7 @@
                     "x": 19,
                     "y": 28
                 },
-                "locked": false,
+                "locked": true,
                 "name": "SW-POS",
                 "node_id": "5cb9236c-7ea5-4c87-846d-9072961a5951",
                 "node_type": "ethernet_switch",
@@ -934,7 +934,7 @@
                     "x": -5,
                     "y": -21
                 },
-                "locked": false,
+                "locked": true,
                 "name": "SW-CCTV",
                 "node_id": "47813f54-397d-4057-9490-3a06b9e63e34",
                 "node_type": "ethernet_switch",
@@ -1014,7 +1014,7 @@
                     "x": 25,
                     "y": -21
                 },
-                "locked": false,
+                "locked": true,
                 "name": "SW-Guest",
                 "node_id": "a9488532-4391-4357-9722-043222187969",
                 "node_type": "ethernet_switch",
@@ -1094,7 +1094,7 @@
                     "x": -10,
                     "y": -21
                 },
-                "locked": false,
+                "locked": true,
                 "name": "Manager-PC",
                 "node_id": "dddd79d4-f775-4a62-8396-e78436068bff",
                 "node_type": "vpcs",
@@ -1123,7 +1123,7 @@
                     "x": -17,
                     "y": -20
                 },
-                "locked": false,
+                "locked": true,
                 "name": "Accountant-PC",
                 "node_id": "b952e285-bc69-4897-93a8-192b0dc4aad9",
                 "node_type": "vpcs",
@@ -1152,7 +1152,7 @@
                     "x": -34,
                     "y": -20
                 },
-                "locked": false,
+                "locked": true,
                 "name": "SRV-Inventory",
                 "node_id": "a4da0354-9af8-4cd8-a142-7708e4853442",
                 "node_type": "vpcs",
@@ -1181,7 +1181,7 @@
                     "x": 8,
                     "y": -25
                 },
-                "locked": false,
+                "locked": true,
                 "name": "POS-1",
                 "node_id": "5fa66d63-6a94-4419-870a-e07c280f660d",
                 "node_type": "vpcs",
@@ -1210,7 +1210,7 @@
                     "x": 8,
                     "y": -25
                 },
-                "locked": false,
+                "locked": true,
                 "name": "POS-2",
                 "node_id": "efb57ae4-7faf-4876-9a6b-b8247630aa13",
                 "node_type": "vpcs",
@@ -1239,7 +1239,7 @@
                     "x": -12,
                     "y": -18
                 },
-                "locked": false,
+                "locked": true,
                 "name": "Printer-Fiscal",
                 "node_id": "70d8dbf0-f15a-4179-8cdd-694352237641",
                 "node_type": "vpcs",
@@ -1268,7 +1268,7 @@
                     "x": -39,
                     "y": -19
                 },
-                "locked": false,
+                "locked": true,
                 "name": "Printer-Labels",
                 "node_id": "50385c65-d67f-4a9a-90c0-b01b1cafa6c6",
                 "node_type": "vpcs",
@@ -1297,7 +1297,7 @@
                     "x": -13,
                     "y": -20
                 },
-                "locked": false,
+                "locked": true,
                 "name": "NVR-Security",
                 "node_id": "c67cf3f2-51b4-4664-8c97-b257321e9d73",
                 "node_type": "vpcs",
@@ -1326,7 +1326,7 @@
                     "x": -4,
                     "y": -21
                 },
-                "locked": false,
+                "locked": true,
                 "name": "Cam-Hall",
                 "node_id": "f986bebe-d9e0-4fe8-8cf1-eddda53a3c3e",
                 "node_type": "vpcs",
@@ -1355,7 +1355,7 @@
                     "x": -4,
                     "y": -22
                 },
-                "locked": false,
+                "locked": true,
                 "name": "Cam-POS",
                 "node_id": "eb9121f5-f37b-4cc2-acd1-95d26c2312f9",
                 "node_type": "vpcs",
@@ -1384,7 +1384,7 @@
                     "x": 0,
                     "y": -20
                 },
-                "locked": false,
+                "locked": true,
                 "name": "Cam-Storage",
                 "node_id": "b65c6e16-6096-44de-b333-05ce474ebf82",
                 "node_type": "vpcs",
@@ -1413,7 +1413,7 @@
                     "x": -23,
                     "y": -25
                 },
-                "locked": false,
+                "locked": true,
                 "name": "Guest-Phone-1",
                 "node_id": "592c951f-dae0-4d44-a68a-650e497b0a54",
                 "node_type": "vpcs",
@@ -1442,7 +1442,7 @@
                     "x": -23,
                     "y": -25
                 },
-                "locked": false,
+                "locked": true,
                 "name": "Guest-Phone-2",
                 "node_id": "c4907661-75d6-411e-aa39-3138a54b19a6",
                 "node_type": "vpcs",
@@ -1461,5 +1461,5 @@
     "type": "topology",
     "variables": null,
     "version": "2.2.63",
-    "zoom": 65
+    "zoom": 71
 }
